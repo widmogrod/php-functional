@@ -19,8 +19,9 @@
   ],
   "prefer-stable": true,
   "scripts": {
-    "test": "phpunit --no-coverage",
-    "testc": "phpunit --coverage-clover ./clover.xml",
+    "check-deprecations": "php test/check-deprecations.php",
+    "test": ["@check-deprecations", "phpunit --no-coverage"],
+    "testc": ["@check-deprecations", "phpunit --coverage-clover ./clover.xml"],
     "fix-code": "php-cs-fixer fix --allow-risky=yes",
     "check-code": "php-cs-fixer fix --verbose --diff --dry-run --allow-risky=yes",
     "xdebug": "php -d xdebug.profiler_enable=1 -d xdebug.profiler_output_dir=$(pwd) vendor/bin/phpunit --filter=test_generate_union_type"
