@@ -10,6 +10,7 @@ use Widmogrod\Monad\Control\Doo\Algebra\DooF;
 use Widmogrod\Monad\Control\Doo\Algebra\In;
 use Widmogrod\Monad\Control\Doo\Registry\Registry;
 use Widmogrod\Monad\Free\MonadFree;
+use Widmogrod\Monad\Free\Pure;
 use Widmogrod\Monad\Reader;
 use Widmogrod\Useful\PatternNotMatchedError;
 use function Widmogrod\Functional\sequenceM;
@@ -34,13 +35,17 @@ const interpretation = 'Widmogrod\Monad\Control\Doo\interpretation';
 function interpretation(DooF $f)
 {
     return matchPatterns([
+        // assign(name, m) followed by the rest of the program means `m >>= \name -> rest`.
+        // The rest of the program runs inside m's bind, so a monad whose bind
+        // does not call the function (Nothing, Left, ...) stops the program,
+        // and a lazy monad (IO, ...) runs the rest only when it is run itself.
         Assign::class => function (string $name, Monad $m, MonadFree $next): Reader {
             return Reader::of(function (Registry $registry) use ($name, $m, $next) {
-                return $m->bind(function ($v) use ($name, $next, $registry) {
+                return Pure::of($m->bind(function ($v) use ($name, $next, $registry) {
                     $registry->set($name, $v);
 
-                    return $next;
-                });
+                    return runReader(foldFree(interpretation, $next, pure), $registry);
+                }));
             });
         },
         In::class => function (array $names, callable $fn, callable $next): Reader {
