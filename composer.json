@@ -7,7 +7,7 @@
   },
   "require-dev": {
     "phpunit/phpunit": "^11.5.1",
-    "friendsofphp/php-cs-fixer": "^v3.65.0",
+    "friendsofphp/php-cs-fixer": "^v3.88.0",
     "giorgiosironi/eris": "^1.0.0"
   },
   "license": "MIT",
