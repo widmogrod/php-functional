@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Widmogrod\Monad\Control\Doo;
 
 use FunctionalPHP\FantasyLand\Monad;
+use Widmogrod\Monad\Control\Doo\Algebra\Assign;
 use Widmogrod\Monad\Control\Doo\Algebra\DooF;
 use Widmogrod\Monad\Control\Doo\Algebra\In;
-use Widmogrod\Monad\Control\Doo\Algebra\Let;
 use Widmogrod\Monad\Control\Doo\Registry\Registry;
 use Widmogrod\Monad\Free\MonadFree;
 use Widmogrod\Monad\Reader;
@@ -34,7 +34,7 @@ const interpretation = 'Widmogrod\Monad\Control\Doo\interpretation';
 function interpretation(DooF $f)
 {
     return matchPatterns([
-        Let::class => function (string $name, Monad $m, MonadFree $next): Reader {
+        Assign::class => function (string $name, Monad $m, MonadFree $next): Reader {
             return Reader::of(function (Registry $registry) use ($name, $m, $next) {
                 return $m->bind(function ($v) use ($name, $next, $registry) {
                     $registry->set($name, $v);
