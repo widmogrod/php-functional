@@ -26,7 +26,7 @@ class Assign implements DooF
      */
     public function map(callable $function): Functor
     {
-        return new self(
+        return new static(
             $this->name,
             $this->m,
             $function($this->next)
