@@ -7,6 +7,7 @@ namespace test\Monad\Control;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use Widmogrod\Monad\Control\Doo\Algebra\Assign;
+use Widmogrod\Monad\Control\Doo\Registry\CannotRedeclareVariableError;
 use Widmogrod\Monad\Either\Left;
 use Widmogrod\Monad\Either\Right;
 use Widmogrod\Monad\Identity;
@@ -138,6 +139,66 @@ class DooTest extends TestCase
         $this->assertSame([], $effects);
         $this->assertSame(3, $result->run());
         $this->assertSame(['a', 'b', 'in'], $effects);
+    }
+
+    public function test_io_can_run_again()
+    {
+        $runs = 0;
+        $result = doo(
+            assign('a', IO::of(function () use (&$runs) {
+                return ++$runs;
+            })),
+            in(['a'], function (int $a): IO {
+                return IO::of(function () use ($a) {
+                    return $a * 10;
+                });
+            })
+        );
+
+        $this->assertSame(10, $result->run());
+        $this->assertSame(20, $result->run());
+    }
+
+    public function test_io_can_be_retried_after_a_failure()
+    {
+        $fail = true;
+        $result = doo(
+            assign('a', IO::of(function () {
+                return 1;
+            })),
+            in(['a'], function (int $a) use (&$fail): IO {
+                return IO::of(function () use ($a, &$fail) {
+                    if ($fail) {
+                        throw new \RuntimeException('failed');
+                    }
+
+                    return $a;
+                });
+            })
+        );
+
+        try {
+            $result->run();
+            $this->fail('The first run should fail');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('failed', $e->getMessage());
+        }
+
+        $fail = false;
+        $this->assertSame(1, $result->run());
+    }
+
+    public function test_assigning_a_name_twice_still_fails()
+    {
+        $this->expectException(CannotRedeclareVariableError::class);
+
+        doo(
+            assign('a', Just::of(1)),
+            assign('a', Just::of(2)),
+            in(['a'], function (int $a): Just {
+                return Just::of($a);
+            })
+        );
     }
 
     /**

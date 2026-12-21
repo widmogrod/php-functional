@@ -39,12 +39,15 @@ function interpretation(DooF $f)
         // The rest of the program runs inside m's bind, so a monad whose bind
         // does not call the function (Nothing, Left, ...) stops the program,
         // and a lazy monad (IO, ...) runs the rest only when it is run itself.
+        // The value is set on a copy of the registry, so a lazy monad can run
+        // the program again, or retry it after a failure, without redeclaring names.
         Assign::class => function (string $name, Monad $m, MonadFree $next): Reader {
             return Reader::of(function (Registry $registry) use ($name, $m, $next) {
                 return Pure::of($m->bind(function ($v) use ($name, $next, $registry) {
-                    $registry->set($name, $v);
+                    $scope = clone $registry;
+                    $scope->set($name, $v);
 
-                    return runReader(foldFree(interpretation, $next, pure), $registry);
+                    return runReader(foldFree(interpretation, $next, pure), $scope);
                 }));
             });
         },
