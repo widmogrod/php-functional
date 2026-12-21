@@ -351,7 +351,7 @@ $result = doo(
     })
 );
 
-assert($result === Identity::of(16));
+assert($result == Identity::of(16));
 ```
 
 > `assign()` replaces `let()`, because PHP 8.6 deprecates `let` as a function and class name.
