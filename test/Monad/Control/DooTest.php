@@ -4,16 +4,20 @@ declare(strict_types=1);
 
 namespace test\Monad\Control;
 
+use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
+use Widmogrod\Monad\Control\Doo\Algebra\Assign;
 use Widmogrod\Monad\Either\Left;
 use Widmogrod\Monad\Either\Right;
 use Widmogrod\Monad\Identity;
 use Widmogrod\Monad\IO;
 use Widmogrod\Monad\Maybe\Just;
 use Widmogrod\Monad\Maybe\Nothing;
+use function Widmogrod\Functional\sequenceM;
 use function Widmogrod\Monad\Control\Doo\assign;
 use function Widmogrod\Monad\Control\Doo\doo;
 use function Widmogrod\Monad\Control\Doo\in;
+use function Widmogrod\Monad\Free\foldFree;
 
 class DooTest extends TestCase
 {
@@ -137,12 +141,51 @@ class DooTest extends TestCase
     }
 
     /**
-     * PHP 8.6 deprecates `let` as a function and class name,
-     * so the library must not declare such symbols.
+     * let() is deprecated, but stays available before PHP 8.6.
+     * It is called by name, because PHP 8.6 deprecates `use function ...\let`.
      */
-    public function test_no_symbol_named_let_is_declared()
+    #[RequiresPhp('< 8.6')]
+    public function test_deprecated_let_still_works_before_php_8_6()
     {
+        $let = 'Widmogrod\Monad\Control\Doo\let';
+
+        $result = doo(
+            $let('a', Identity::of(1)),
+            $let('b', in(['a'], function (int $a): Identity {
+                return Identity::of($a + 2);
+            })),
+            in(['a', 'b'], function (int $a, int $b): Identity {
+                return Identity::of($a * $b);
+            })
+        );
+        $this->assertEquals(Identity::of(3), $result);
+
+        // Custom interpreters that match the Let class keep working.
+        $seen = [];
+        foldFree(function ($f) use (&$seen) {
+            $seen[] = get_class($f);
+
+            return $f->patternMatched(function (string $name, $m, $next) {
+                return Identity::of($next);
+            });
+        }, sequenceM($let('a', Identity::of(1)), $let('b', Identity::of(2))), Identity::of);
+
+        $this->assertSame(['Widmogrod\Monad\Control\Doo\Algebra\Let', 'Widmogrod\Monad\Control\Doo\Algebra\Let'], $seen);
+        $this->assertTrue(is_a('Widmogrod\Monad\Control\Doo\Algebra\Let', Assign::class, true));
+    }
+
+    /**
+     * PHP 8.6 deprecates `let` as a function and class name,
+     * so the library must not declare or load such symbols there.
+     */
+    #[RequiresPhp('>= 8.6')]
+    public function test_no_symbol_named_let_is_loaded_on_php_8_6()
+    {
+        doo(assign('a', Identity::of(1)), in(['a'], function (int $a): Identity {
+            return Identity::of($a);
+        }));
+
         $this->assertFalse(function_exists('Widmogrod\Monad\Control\Doo\let'));
-        $this->assertFalse(class_exists('Widmogrod\Monad\Control\Doo\Algebra\Let'));
+        $this->assertFalse(class_exists('Widmogrod\Monad\Control\Doo\Algebra\Let', false));
     }
 }

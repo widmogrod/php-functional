@@ -351,11 +351,12 @@ $result = doo(
     })
 );
 
-assert($result === Identity::of(16));
+assert($result == Identity::of(16));
 ```
 
-> `assign()` was named `let()` before. PHP 8.6 deprecates `let` as a function and class name,
-> so it was renamed. Replace `let(` with `assign(` and `use function ...\Doo\let` with `use function ...\Doo\assign`.
+> `assign()` replaces `let()`, because PHP 8.6 deprecates `let` as a function and class name.
+> `let()` is deprecated and only loaded on PHP < 8.6. To migrate, replace `let(` with `assign(`
+> and `use function ...\Doo\let` with `use function ...\Doo\assign`.
 
 Everyone needs to judge by itself, but in my opinion `do notation`improve readability of code in PHP.
 
