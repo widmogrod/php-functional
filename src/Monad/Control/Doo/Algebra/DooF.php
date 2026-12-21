@@ -8,7 +8,7 @@ use FunctionalPHP\FantasyLand\Functor;
 use Widmogrod\Useful\PatternMatcher;
 
 /**
- *  DooF next = Let name m next
+ *  DooF next = Assign name m next
  *            | In [name] fn (m -> next)
  */
 interface DooF extends Functor, PatternMatcher

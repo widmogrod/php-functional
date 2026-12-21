@@ -341,9 +341,9 @@ $this->assertEquals(Identity::of(16), $result);
 
 ```php
 $result = doo(
-    let('a', Identity::of(1)),
-    let('b', Identity::of(3)),
-    let('c', in(['a', 'b'], function (int $a, int $b): Identity {
+    assign('a', Identity::of(1)),
+    assign('b', Identity::of(3)),
+    assign('c', in(['a', 'b'], function (int $a, int $b): Identity {
         return Identity::of($a + $b);
     })),
     in(['c'], function (int $c): Identity {
@@ -353,6 +353,9 @@ $result = doo(
 
 assert($result === Identity::of(16));
 ```
+
+> `assign()` was named `let()` before. PHP 8.6 deprecates `let` as a function and class name,
+> so it was renamed. Replace `let(` with `assign(` and `use function ...\Doo\let` with `use function ...\Doo\assign`.
 
 Everyone needs to judge by itself, but in my opinion `do notation`improve readability of code in PHP.
 

@@ -8,7 +8,7 @@ use FunctionalPHP\FantasyLand\Functor;
 use FunctionalPHP\FantasyLand\Monad;
 use Widmogrod\Monad\Free\MonadFree;
 
-class Let implements DooF
+class Assign implements DooF
 {
     private $name;
     private $m;
