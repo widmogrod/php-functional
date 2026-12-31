@@ -10,6 +10,11 @@ return (new PhpCsFixer\Config())
     ->setUsingCache(true)
     ->setRules([
         '@PSR2' => true,
+        // Keep the empty-body handling of the removed braces rule
+        'braces_position' => [
+            'allow_single_line_anonymous_functions' => false,
+            'allow_single_line_empty_anonymous_classes' => false,
+        ],
         'encoding' => true,
         // Together with @PSR2, declare_parentheses, single_space_around_construct and
         // the curly_brace_block token of no_extra_blank_lines replace the deprecated braces
