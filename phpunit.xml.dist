@@ -9,6 +9,7 @@
          beStrictAboutCoverageMetadata="true"
          beStrictAboutOutputDuringTests="true"
          displayDetailsOnPhpunitDeprecations="true"
+         failOnDeprecation="true"
          failOnPhpunitDeprecation="false"
          failOnRisky="true"
          failOnWarning="true">
