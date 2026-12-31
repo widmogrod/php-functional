@@ -51,7 +51,7 @@ class ReverseTest extends TestCase
                 },
                 [
                     random_int(-10, 10),
-                    random_int(1, 10), // base must not be 0: pow(0, negative) is deprecated as of PHP 8.4
+                    random_int(-10, 10),
                     random_int(-10, 10),
                     random_int(-10, 10),
                 ],
