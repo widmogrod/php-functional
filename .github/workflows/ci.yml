@@ -16,7 +16,7 @@ jobs:
             coverage: yes
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -26,11 +26,11 @@ jobs:
           coverage: ${{ matrix.coverage == 'yes' }}
 
       - name: Cache dependencies
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/composer
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+          key: ${{ runner.os }}-composer-php-${{ matrix.php }}-${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-php-${{ matrix.php }}-
 
       - name: Install dependencies
         run: composer install --prefer-source
@@ -47,7 +47,7 @@ jobs:
 
       - name: Upload coverage report
         if: ${{ matrix.coverage == 'yes' }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: coverage-clover-php-${{ matrix.php }}
           path: clover.xml
