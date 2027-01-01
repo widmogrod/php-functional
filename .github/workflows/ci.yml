@@ -16,7 +16,7 @@ jobs:
             coverage: yes
     steps:
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v7
 
       - name: Setup PHP
         uses: shivammathur/setup-php@v2
@@ -26,21 +26,14 @@ jobs:
           coverage: ${{ matrix.coverage == 'yes' }}
 
       - name: Cache dependencies
-        uses: actions/cache@v3
+        uses: actions/cache@v6
         with:
-          path: ~/.composer/cache
-          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
-          restore-keys: ${{ runner.os }}-composer-
+          path: ~/.cache/composer
+          key: ${{ runner.os }}-composer-php-${{ matrix.php }}-${{ hashFiles('**/composer.json') }}
+          restore-keys: ${{ runner.os }}-composer-php-${{ matrix.php }}-
 
       - name: Install dependencies
         run: composer install --prefer-source
-
-      - name: Prepare test coverage (if applicable)
-        if: ${{ matrix.coverage == 'yes' }}
-        run: |
-          curl -L https://codeclimate.com/downloads/test-reporter/test-reporter-latest-linux-amd64 > ./cc-test-reporter
-          chmod +x ./cc-test-reporter
-          ./cc-test-reporter before-build
 
       - name: Run tests without coverage
         if: ${{ matrix.coverage != 'yes' }}
@@ -52,14 +45,17 @@ jobs:
         env:
           XDEBUG_MODE: coverage
 
+      - name: Upload coverage report
+        if: ${{ matrix.coverage == 'yes' }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-clover-php-${{ matrix.php }}
+          path: clover.xml
+          if-no-files-found: error
+
       - name: Code checks
         if: ${{ matrix.coverage == 'yes' }}
         run: composer check-code
         env:
           XDEBUG_MODE: coverage
-
-      - name: Upload test coverage (if applicable)
-        if: ${{ matrix.coverage == 'yes' }}
-        run: ./cc-test-reporter after-build --coverage-input-type clover --exit-code 0
-        env:
-          CC_TEST_REPORTER_ID: ${{ secrets.CC_TEST_REPORTER_ID }}
+          PHP_CS_FIXER_IGNORE_ENV: true
